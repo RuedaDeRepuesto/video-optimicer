@@ -5,8 +5,10 @@ let mainWindow: BrowserWindow | null = null;
 
 async function createWindow(): Promise<void> {
   mainWindow = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1200,
+    height: 820,
+    minWidth: 1200,
+    minHeight: 820,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
