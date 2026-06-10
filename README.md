@@ -1,27 +1,48 @@
-# VideoOptimicer
+# Video Optimizer
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
+Aplicación de escritorio para compresión y procesamiento local de videos. Construida con Angular, Electron y FFmpeg.
 
-## Development server
+## Características
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+* **Ajustes de calidad:** Presets (baja, media, alta) usando H.264 o VP9.
+* **Resolución:** Escalado por porcentaje o medidas exactas (con soporte para recortar o escalar).
+* **FPS:** Ajuste manual o mantener originales.
+* **Audio:** Opción para remover la pista de audio.
+* **Procesamiento local:** Utiliza binarios de FFmpeg empaquetados (`@ffmpeg-installer/ffmpeg`), no requiere conexión a internet.
 
-## Code scaffolding
+## Requisitos
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Node.js (v18+)
 
-## Build
+## Instalación
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+1. Clona este repositorio.
+2. Instala las dependencias:
 
-## Running unit tests
+```bash
+npm install
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Desarrollo
 
-## Running end-to-end tests
+Para levantar el entorno local (inicia Angular en `localhost:4200` y abre la ventana de Electron con *hot-reload*):
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+```bash
+npm run electron:start
+```
 
-## Further help
+## Compilación (Producción)
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Para empaquetar la aplicación en un instalador nativo (`.dmg` / `.exe`):
+
+```bash
+npm run electron:pack
+```
+
+Los binarios finales se generarán en la carpeta `/release`.
+
+## Estructura Principal
+
+- **`/src`**: Interfaz de usuario (Angular).
+- **`/electron/main.ts`**: Proceso principal de Electron, comunicación nativa (IPC) y ejecución de FFmpeg.
+- **`/build/icon.png`**: Icono de la aplicación utilizado durante el empaquetado.
