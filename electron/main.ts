@@ -1,5 +1,10 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, dialog } from 'electron';
 import * as path from 'path';
+const ffmpeg = require('fluent-ffmpeg');
+
+// Configuracion de ruta binaria estatica instalada via ffmpeg-installer
+const ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
+ffmpeg.setFfmpegPath(ffmpegPath);
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -19,7 +24,7 @@ async function createWindow(): Promise<void> {
   if (isDev) {
     // In development mode, load the angular dev server
     await mainWindow.loadURL('http://localhost:4200');
-    mainWindow.webContents.openDevTools();
+    //mainWindow.webContents.openDevTools();
   } else {
     // In production mode, load the angular built files
     await mainWindow.loadFile(path.join(__dirname, '../video-optimicer/browser/index.html'));
@@ -44,4 +49,46 @@ app.on('activate', () => {
   if (mainWindow === null) {
     createWindow();
   }
+});
+
+// Registrar evento IPC nativo usando promesas/async-await
+ipcMain.handle('ffmpeg-start', async (event, payload) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const { input, output, args } = payload;
+
+      ffmpeg(input)
+        .outputOptions(args)
+        .output(output)
+        .on('progress', (progress: any) => {
+          if (progress && progress.percent !== undefined) {
+            event.sender.send('ffmpeg-progress', progress.percent);
+          }
+        })
+        .on('end', () => {
+          resolve({ success: true, output });
+        })
+        .on('error', (err: any) => {
+          reject(err.message);
+        })
+        .run();
+    } catch (error) {
+      reject(error);
+    }
+  });
+});
+
+ipcMain.handle('select-file', async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: 'Videos', extensions: ['mp4', 'mkv', 'avi', 'webm', 'mov', 'flv', 'wmv'] }]
+  });
+  return result.canceled ? null : result.filePaths[0];
+});
+
+ipcMain.handle('select-save-file', async (event, defaultPath) => {
+  const result = await dialog.showSaveDialog({
+    defaultPath: defaultPath
+  });
+  return result.canceled ? null : result.filePath;
 });

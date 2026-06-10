@@ -2,17 +2,16 @@
   <div class="left-panel">
 
     <!-- Input box -->
-    <input type="file" #fileInput (change)="onInputFileChange($event)" style="display: none;" accept="video/*">
-    <div class="file-box" (click)="triggerInputFile(fileInput)" [class.has-file]="inputFile">
-      <ng-container *ngIf="!inputFile">
+    <div class="file-box" (click)="selectFile()" [class.has-file]="inputFilePath">
+      <ng-container *ngIf="!inputFilePath">
         <div class="icon-placeholder">📄</div>
         <div class="box-text">Seleccionar Archivo</div>
       </ng-container>
-      <ng-container *ngIf="inputFile">
+      <ng-container *ngIf="inputFilePath">
         <div class="file-icon">
-          <div class="file-extension">{{ inputFile.name.split('.').pop() | uppercase }}</div>
+          <div class="file-extension">{{ getFileExtension(inputFilePath) | uppercase }}</div>
         </div>
-        <div class="file-name">{{ inputFile.name }}</div>
+        <div class="file-name">{{ getFileName(inputFilePath) }}</div>
       </ng-container>
     </div>
 
@@ -32,11 +31,11 @@
         <div class="file-icon">
           <div class="file-extension">{{ options.format | uppercase }}</div>
         </div>
-        <div class="file-name">{{ outputFilePath.split('/').pop()?.split('\\')?.pop() }}</div>
+        <div class="file-name">{{ getFileName(outputFilePath) }}</div>
       </ng-container>
     </div>
 
-    <button class="btn-process">Procesar</button>
+    <button class="btn-process" (click)="processar()">Procesar</button>
   </div>
 
   <div class="right-panel">
@@ -67,9 +66,11 @@
         <div class="control-group">
           <label>Resolución (Ancho x Alto)</label>
           <div class="fps-row" style="gap: 0.5rem;">
-            <input type="number" [(ngModel)]="options.exactWidth" (ngModelChange)="updateCmd()" placeholder="1920" style="width: 80px;">
+            <input type="number" [(ngModel)]="options.exactWidth" (ngModelChange)="updateCmd()" placeholder="1920"
+              style="width: 80px;">
             <span>x</span>
-            <input type="number" [(ngModel)]="options.exactHeight" (ngModelChange)="updateCmd()" placeholder="1080" style="width: 80px;">
+            <input type="number" [(ngModel)]="options.exactHeight" (ngModelChange)="updateCmd()" placeholder="1080"
+              style="width: 80px;">
           </div>
         </div>
         <div class="control-group">
@@ -92,7 +93,8 @@
       <div class="control-group">
         <label>FPS de Salida</label>
         <div class="fps-row">
-          <input type="number" [disabled]="options.keepFps" [(ngModel)]="options.fps" (ngModelChange)="updateCmd()">
+          <input [min]="1" [max]="120" type="number" [disabled]="options.keepFps" [(ngModel)]="options.fps"
+            (ngModelChange)="updateCmd()">
           <label class="check-label small-check">
             <input type="checkbox" [(ngModel)]="options.keepFps" (ngModelChange)="updateCmd()">
             No cambiar
@@ -114,5 +116,26 @@
         <code>{{ ffmpegCmd }}</code>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop" *ngIf="isConverting || isFinished">
+  <div class="modal">
+    <ng-container *ngIf="!isFinished">
+      <h2>Optimizando Video...</h2>
+      <div class="progress-bar-container">
+        <div class="progress-bar" [style.width.%]="progress"></div>
+      </div>
+      <div class="progress-text">{{ progress | number:'1.0-0' }}%</div>
+    </ng-container>
+
+    <ng-container *ngIf="isFinished">
+      <h2>¡Conversión Finalizada!</h2>
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeModal()">Atrás</button>
+        <button class="btn-primary" (click)="openFile()">Abrir archivo</button>
+      </div>
+    </ng-container>
   </div>
 </div>
