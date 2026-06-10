@@ -3,7 +3,9 @@ import * as path from 'path';
 const ffmpeg = require('fluent-ffmpeg');
 
 // Configuracion de ruta binaria estatica instalada via ffmpeg-installer
-const ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
+let ffmpegPath = require('@ffmpeg-installer/ffmpeg').path;
+// En produccion el ejecutable debe apuntar a la carpeta desempaquetada
+ffmpegPath = ffmpegPath.replace('app.asar', 'app.asar.unpacked');
 ffmpeg.setFfmpegPath(ffmpegPath);
 
 let mainWindow: BrowserWindow | null = null;
